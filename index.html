@@ -179,8 +179,11 @@ $('#send').addEventListener('pointerdown',e=>{e.preventDefault();sendMsg()});
 let kbOn=false;const closeKb=()=>ta.blur();
 /* keep the chat sized to the part of the screen the keyboard leaves free */
 const vv=window.visualViewport;
-const fitVV=()=>{if(!vv||innerWidth>=520)return;const up=vv.height<innerHeight-120;R.classList.toggle('kbup',up);kbOn=up;
-  ph.style.bottom='auto';ph.style.height=vv.height+'px';ph.style.transform=`translateY(${vv.offsetTop}px)`;const m=$('#msgs');m.scrollTop=m.scrollHeight};
+/* home-screen apps: iOS under-reports the space above the keyboard by the height of the strip it keeps at the bottom */
+const SA=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+let DELTA=0;const measure=()=>{if(SA&&innerWidth<520&&(!vv||vv.height>=innerHeight-120)){const d=screen.height-innerHeight;DELTA=d>20&&d<120?d:0}};measure();addEventListener('orientationchange',()=>setTimeout(measure,400));
+const fitVV=()=>{if(!vv||innerWidth>=520)return;const up=vv.height<innerHeight-120;R.classList.toggle('kbup',up);kbOn=up;if(!up)measure();
+  ph.style.bottom='auto';ph.style.height=(vv.height+(up?DELTA:0))+'px';ph.style.transform=`translateY(${vv.offsetTop}px)`;const m=$('#msgs');m.scrollTop=m.scrollHeight};
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV)}
 ta.addEventListener('focus',()=>{setTimeout(fitVV,60);setTimeout(fitVV,350)});
 /* iOS home-screen apps can stay shrunk after the keyboard closes: force a fresh layout */
